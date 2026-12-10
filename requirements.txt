@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+eth-account
+hexbytes
+pydantic
