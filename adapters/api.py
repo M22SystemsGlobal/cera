@@ -147,15 +147,21 @@ def playground_ui():
     const typesForPayload = { EIP712Domain: [{ name: "name", type: "string" }, { name: "version", type: "string" }, { name: "chainId", type: "uint256" }, { name: "verifyingContract", type: "address" }], ...typesForSigning };
 
     async function loadSample(mode) {
+      if (!window.ethers) {
+        alert("ethers.js is still loading or failed. Please try again in a moment.");
+        return;
+      }
       document.getElementById("resultBox").style.display = "none";
       let spender = "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D", value = "50000000", deadline = Math.floor(Date.now() / 1000) + 3600;
       if (mode === "tampered") { spender = "0x999999cf1046e68e36E1aA2E0E07105eDDD1f08E"; value = "115792089237316195423570985008687907853269984665640564039457584007913129639935"; deadline = Math.floor(Date.now() / 1000) + 99999999; }
-      const ownerAddr = window.ethers ? (DEMO_WALLET || (DEMO_WALLET = new ethers.Wallet(DEMO_PRIVATE_KEY))).address : "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266";
-      const message = { owner: ownerAddr, spender, value, nonce: 1, deadline };
+      DEMO_WALLET = new ethers.Wallet(DEMO_PRIVATE_KEY);
+      const message = { owner: DEMO_WALLET.address, spender, value, nonce: 1, deadline };
       document.getElementById("typedData").value = JSON.stringify({ types: typesForPayload, primaryType: "Permit", domain, message }, null, 2);
-      document.getElementById("signature").value = (window.ethers && DEMO_WALLET) ? await DEMO_WALLET._signTypedData(domain, typesForSigning, message) : "0x";
+      document.getElementById("signature").value = await DEMO_WALLET._signTypedData(domain, typesForSigning, message);
     }
-    window.onEthersReady = () => { DEMO_WALLET = new ethers.Wallet(DEMO_PRIVATE_KEY); loadSample("safe"); };
+
+    window.onEthersReady = () => { loadSample("safe"); };
+    
     async function runScan() {
       const box = document.getElementById("resultBox"), badge = document.getElementById("verdictBadge"), reasonEl = document.getElementById("verdictReason"), rawEl = document.getElementById("rawJson");
       const apiKey = document.getElementById("apiKey").value.trim(), sig = document.getElementById("signature").value.trim() || null;
@@ -170,7 +176,7 @@ def playground_ui():
         reasonEl.textContent = reason; rawEl.textContent = JSON.stringify(json, null, 2);
       } catch (err) { box.className = "verdict block"; badge.textContent = "BLOCK"; reasonEl.textContent = "Fail-Closed Error: " + err.message; }
     }
-    window.onload = () => loadSample("safe");
+    // REMOVED: window.onload = () => loadSample("safe"); (This was causing the error)
   </script>
 </body>
 </html>"""
