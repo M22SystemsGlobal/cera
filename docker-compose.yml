@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  cera-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://cera:cerapassword@db:5432/ceradb
+      - CERA_API_KEY=change_me_in_production
+      - CERA_ATTESTOR_KEY=0x0000000000000000000000000000000000000000000000000000000000000000
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=cera
+      - POSTGRES_PASSWORD=cerapassword
+      - POSTGRES_DB=ceradb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
